@@ -63,6 +63,14 @@ def get_categories():
     rows = db.execute(query).fetchall()
     return [dict(row) for row in rows]
 
+def get_category(category_id):
+    db = get_db()
+    query = 'SELECT id, name FROM categories WHERE category_id = ?'
+    params = (category_id,)
+
+    row = db.execute(query, params).fetchone()
+    return dict(row) if row is not None else None
+
 def add_product(category_id, name, price, stock, description):
     db = get_db()
     query = '''\
