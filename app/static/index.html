@@ -1,19 +1,262 @@
-<!-- author: Danila "akshin_" Axyonov -->
+<!-- absolute GPT-inema -->
 
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="utf-8">
-    <title>Главная</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Каталог товаров интернет-магазина.">
+
+    <title>last lab</title>
 
     <link rel="stylesheet" href="/static/css/style.css">
-    <script src="/static/js/script.js" defer></script>
+    <script src="/static/js/main.js" defer></script>
     <link rel="icon" href="/static/img/favicon.png" type="image/png" sizes="192x192">
 </head>
 
 <body>
 
+    <header class="header">
 
+        <div class="container header__container">
+            <a href="/" class="logo">last lab</a>
+
+            <nav class="header__nav" aria-label="Основная навигация">
+                <a href="#catalog">Каталог</a>
+            </nav>
+        </div>
+
+    </header>
+
+    <main class="main">
+
+        <div class="container">
+            <section class="catalog" id="catalog">
+
+                <div class="catalog__header">
+                    <h1>Каталог товаров</h1>
+                    <p>Найдите товары, которые вам нужны</p>
+                </div>
+
+                <form class="search" id="search-form">
+
+                    <label for="search-input">Поиск товаров</label>
+
+                    <div class="search__controls">
+                        <input
+                            type="search"
+                            id="search-input"
+                            name="name"
+                            placeholder="Введите название товара..."
+                        >
+
+                        <button type="submit" id="search-button">
+                            Найти
+                        </button>
+                    </div>
+
+                </form>
+
+                <div class="catalog__content">
+                    <aside class="filters" aria-label="Фильтры товаров">
+
+                        <div class="filters__header">
+                            <h2>Фильтры</h2>
+
+                            <button type="button"
+                                    id="reset-filters-button">
+                                Сбросить
+                            </button>
+                        </div>
+
+                        <form id="filters-form">
+
+                            <fieldset class="filter-group">
+                                <legend>Категория</legend>
+
+                                <label for="category-filter">
+                                    Выберите категорию
+                                </label>
+
+                                <select id="category-filter"
+                                        name="category_id">
+                                    <option value="">Все категории</option>
+                                </select>
+                            </fieldset>
+
+                            <fieldset class="filter-group">
+                                <legend>Цена</legend>
+
+                                <div class="price-filter">
+                                    <div class="price-filter__field">
+                                        <label for="min-price">
+                                            От
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="min-price"
+                                            name="min_price"
+                                            min="0"
+                                            step="0.01"
+                                            placeholder="0"
+                                        >
+                                    </div>
+
+                                    <div class="price-filter__field">
+                                        <label for="max-price">
+                                            До
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="max-price"
+                                            name="max_price"
+                                            min="0"
+                                            step="0.01"
+                                            placeholder="Без ограничения"
+                                        >
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <button type="submit" id="apply-filters-button">
+                                Применить фильтры
+                            </button>
+
+                        </form>
+
+                    </aside>
+
+                    <section class="products" aria-label="Список товаров">
+
+                        <div class="products__header">
+                            <h2>Товары</h2>
+                            <p id="products-count">Загрузка товаров...</p>
+                        </div>
+
+                        <p id="loading-message" class="status-message" role="status">Загрузка товаров...</p>
+                        <p id="error-message" class="status-message status-message--error" role="alert" hidden></p>
+                        <p id="empty-message" class="status-message" hidden>Товары не найдены.</p>
+
+                        <div class="products__grid" id="products-grid">
+                        </div>
+
+                        <template id="product-template">
+
+                            <article class="product-card">
+                                <div class="product-card__content">
+                                    <h3 class="product-card__name"></h3>
+                                    <p class="product-card__price"></p>
+                                    <p class="product-card__stock"></p>
+
+                                    <div class="product-card__actions">
+                                        <button type="button"
+                                                class="product-card__details">
+                                            Подробнее
+                                        </button>
+
+                                        <button type="button"
+                                                class="product-card__add">
+                                            В корзину
+                                        </button>
+                                    </div>
+                                </div>
+                            </article>
+
+                        </template>
+
+                        <nav class="pagination"
+                             id="pagination"
+                             aria-label="Страницы каталога"
+                             hidden>
+
+                            <button type="button"
+                                    id="previous-page-button"
+                                    aria-label="Предыдущая страница">
+                                Назад
+                            </button>
+
+                            <span id="pagination-info">
+                                Страница 1
+                            </span>
+
+                            <button type="button"
+                                    id="next-page-button"
+                                    aria-label="Следующая страница">
+                                Далее
+                            </button>
+
+                        </nav>
+
+                    </section>
+                </div>
+
+            </section>
+        </div>
+
+    </main>
+
+    <dialog class="modal" id="product-modal">
+
+        <div class="modal__header">
+            <h2 id="modal-product-name">
+                Информация о товаре
+            </h2>
+
+            <button type="button"
+                    class="modal__close"
+                    id="close-product-modal"
+                    aria-label="Закрыть окно">
+                &times;
+            </button>
+        </div>
+
+        <div class="modal__content">
+            <dl class="product-details">
+                <div class="product-details__item">
+                    <dt>Категория</dt>
+                    <dd id="modal-product-category"></dd>
+                </div>
+
+                <div class="product-details__item">
+                    <dt>Цена</dt>
+                    <dd id="modal-product-price"></dd>
+                </div>
+
+                <div class="product-details__item">
+                    <dt>В наличии</dt>
+                    <dd id="modal-product-stock"></dd>
+                </div>
+
+                <div class="product-details__item">
+                    <dt>Описание</dt>
+                    <dd id="modal-product-description"></dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="modal__actions">
+            <button type="button"
+                    id="modal-add-to-cart-button">
+                В корзину
+            </button>
+
+            <button type="button"
+                    id="modal-close-button">
+                Закрыть
+            </button>
+        </div>
+
+    </dialog>
+
+    <footer class="footer">
+
+        <div class="container footer__container">
+            <p>&copy; 2026 Danila "akshin_" Axyonov's last lab. Никакие права не защищены.</p>
+        </div>
+
+    </footer>
 
 </body>
 </html>

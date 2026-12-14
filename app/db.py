@@ -65,7 +65,7 @@ def get_categories():
 
 def get_category(category_id):
     db = get_db()
-    query = 'SELECT id, name FROM categories WHERE category_id = ?'
+    query = 'SELECT id, name FROM categories WHERE id = ?'
     params = (category_id,)
 
     row = db.execute(query, params).fetchone()

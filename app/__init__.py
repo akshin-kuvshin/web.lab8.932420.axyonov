@@ -12,7 +12,7 @@ def create_app():
     app.teardown_appcontext(close_db) # makes Flask call close_db after each HTTP-request
 
     from . import routes
-    app.register_blueprint(routes.bp)
+    app.register_blueprint(routes.main_bp)
     app.register_blueprint(routes.api_bp)
 
     return app

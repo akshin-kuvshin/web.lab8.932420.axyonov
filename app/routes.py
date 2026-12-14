@@ -1,14 +1,14 @@
 # author: Danila "akshin_" Axyonov
 
-from flask import current_app, Blueprint, request, jsonify
+from flask import Blueprint, current_app, request, jsonify
 from http import HTTPStatus
 from . import db
 from math import isfinite
 
-bp = Blueprint('main', __name__)
+main_bp = Blueprint('main', __name__)
 api_bp = Blueprint('api', __name__, url_prefix='/api')
 
-@bp.route('/')
+@main_bp.route('/')
 def index():
     return current_app.send_static_file('index.html'), HTTPStatus.OK
 
