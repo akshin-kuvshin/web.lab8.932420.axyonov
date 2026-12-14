@@ -1,0 +1,12 @@
+# author: Danila "akshin_" Axyonov
+
+.vscode/
+
+.venv/
+
+__pycache__/
+*.py[cod]
+
+*.log
+
+/instance/
