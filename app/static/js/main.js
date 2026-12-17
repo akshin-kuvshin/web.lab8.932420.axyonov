@@ -19,37 +19,37 @@ const CURRENCY_FORMATTER = new Intl.NumberFormat('ru-RU', {
 
 
 
-const searchForm = document.getElementById('search-form');
-const searchInput = document.getElementById('search-input');
+const searchForm              = document.getElementById('search-form');
+const searchInput             = document.getElementById('search-input');
 
-const filtersForm = document.getElementById('filters-form');
-const categoryFilter = document.getElementById('category-filter');
-const minPriceInput = document.getElementById('min-price');
-const maxPriceInput = document.getElementById('max-price');
-const resetFiltersButton = document.getElementById('reset-filters-button');
+const filtersForm             = document.getElementById('filters-form');
+const categoryFilter          = document.getElementById('category-filter');
+const minPriceInput           = document.getElementById('min-price');
+const maxPriceInput           = document.getElementById('max-price');
+const resetFiltersButton      = document.getElementById('reset-filters-button');
 
-const productsGrid = document.getElementById('products-grid');
-const productTemplate = document.getElementById('product-template');
-const productsCount = document.getElementById('products-count');
+const productsGrid            = document.getElementById('products-grid');
+const productTemplate         = document.getElementById('product-template');
+const productsCount           = document.getElementById('products-count');
 
-const loadingMessage = document.getElementById('loading-message');
-const errorMessage = document.getElementById('error-message');
-const emptyMessage = document.getElementById('empty-message');
+const loadingMessage          = document.getElementById('loading-message');
+const errorMessage            = document.getElementById('error-message');
+const emptyMessage            = document.getElementById('empty-message');
 
-const pagination = document.getElementById('pagination');
-const previousPageButton = document.getElementById('previous-page-button');
-const nextPageButton = document.getElementById('next-page-button');
-const paginationInfo = document.getElementById('pagination-info');
+const pagination              = document.getElementById('pagination');
+const previousPageButton      = document.getElementById('previous-page-button');
+const nextPageButton          = document.getElementById('next-page-button');
+const paginationInfo          = document.getElementById('pagination-info');
 
-const productModal = document.getElementById('product-modal');
+const productModal            = document.getElementById('product-modal');
 const closeProductModalButton = document.getElementById('close-product-modal');
-const modalCloseButton = document.getElementById('modal-close-button');
-const modalAddToCartButton = document.getElementById('modal-add-to-cart-button');
+const modalCloseButton        = document.getElementById('modal-close-button');
+const modalAddToCartButton    = document.getElementById('modal-add-to-cart-button');
 
-const modalProductName = document.getElementById('modal-product-name');
-const modalProductCategory = document.getElementById('modal-product-category');
-const modalProductPrice = document.getElementById('modal-product-price');
-const modalProductStock = document.getElementById('modal-product-stock');
+const modalProductName        = document.getElementById('modal-product-name');
+const modalProductCategory    = document.getElementById('modal-product-category');
+const modalProductPrice       = document.getElementById('modal-product-price');
+const modalProductStock       = document.getElementById('modal-product-stock');
 const modalProductDescription = document.getElementById('modal-product-description');
 
 
@@ -78,9 +78,8 @@ let currentProduct = null;
 async function apiRequest(endpoint) {
     const response = await fetch(`${API_URL}${endpoint}`);
 
-    if (!response.ok) {
+    if (!response.ok)
         throw new Error(`HTTP error: ${response.status}`);
-    }
 
     return await response.json();
 }
@@ -125,9 +124,7 @@ async function loadCategories() {
 }
 
 function getCategoryName(categoryId) {
-    const category = categories.find(
-        item => item.id === categoryId
-    );
+    const category = categories.find(item => item.id === categoryId);
 
     return category ? category.name : 'Неизвестная категория';
 }
@@ -150,11 +147,9 @@ async function loadProducts() {
         offset: (currentPage - 1) * PRODUCTS_PER_PAGE
     });
 
-    for (const [key, value] of Object.entries(currentFilters)) {
-        if (value !== null && value !== '') {
+    for (const [key, value] of Object.entries(currentFilters))
+        if (value !== null && value !== '')
             params.append(key, value);
-        }
-    }
 
     try {
         const result = await apiRequest(`/products?${params}`);
@@ -163,14 +158,12 @@ async function loadProducts() {
 
         renderProducts(result.products);
 
-        productsCount.textContent =
-            `Найдено товаров: ${totalProducts}`;
+        productsCount.textContent = `Найдено товаров: ${totalProducts}`;
 
         updatePagination();
 
-        if (result.products.length === 0) {
+        if (result.products.length === 0)
             emptyMessage.hidden = false;
-        }
 
     } catch (error) {
         console.error('Failed to load products:', error);
@@ -199,13 +192,9 @@ function renderProducts(products) {
         const price = fragment.querySelector('.product-card__price');
         const stock = fragment.querySelector('.product-card__stock');
 
-        const detailsButton = fragment.querySelector(
-            '.product-card__details'
-        );
+        const detailsButton = fragment.querySelector('.product-card__details');
 
-        const addButton = fragment.querySelector(
-            '.product-card__add'
-        );
+        const addButton = fragment.querySelector('.product-card__add');
 
         name.textContent = product.name;
         price.textContent = formatPrice(product.price);
@@ -213,8 +202,7 @@ function renderProducts(products) {
 
         addButton.disabled = product.stock === 0;
 
-        addButton.textContent =
-            product.stock === 0 ? 'Нет в наличии' : 'В корзину';
+        addButton.textContent = product.stock === 0 ? 'Нет в наличии' : 'В корзину';
 
         detailsButton.addEventListener('click', () => {
             openProductModal(product.id);
@@ -233,8 +221,7 @@ function updatePagination() {
 
     pagination.hidden = totalProducts === 0;
 
-    paginationInfo.textContent =
-        `Страница ${currentPage} из ${totalPages}`;
+    paginationInfo.textContent = `Страница ${currentPage} из ${totalPages}`;
 
     previousPageButton.disabled = currentPage <= 1;
     nextPageButton.disabled = currentPage >= totalPages;
@@ -285,23 +272,11 @@ filtersForm.addEventListener('submit', event => {
         return;
     }
 
-    if (
-        minPrice !== '' &&
-        maxPrice !== '' &&
-        Number(minPrice) > Number(maxPrice)
-    ) {
-        showError('Минимальная цена не может превышать максимальную.');
-        return;
-    }
+    currentFilters.category_id = categoryId === '' ? null : Number(categoryId);
 
-    currentFilters.category_id =
-        categoryId === '' ? null : Number(categoryId);
+    currentFilters.min_price = minPrice === '' ? null : Number(minPrice);
 
-    currentFilters.min_price =
-        minPrice === '' ? null : Number(minPrice);
-
-    currentFilters.max_price =
-        maxPrice === '' ? null : Number(maxPrice);
+    currentFilters.max_price = maxPrice === '' ? null : Number(maxPrice);
 
     currentPage = 1;
 
@@ -336,20 +311,17 @@ async function openProductModal(productId) {
         currentProduct = product;
 
         modalProductName.textContent = product.name;
-        modalProductCategory.textContent =
-            getCategoryName(product.category_id);
+        modalProductCategory.textContent = getCategoryName(product.category_id);
 
         modalProductPrice.textContent = formatPrice(product.price);
 
         modalProductStock.textContent = `${product.stock}`;
 
-        modalProductDescription.textContent =
-            product.description || 'Описание отсутствует.';
+        modalProductDescription.textContent = product.description || 'Описание отсутствует.';
 
         modalAddToCartButton.disabled = product.stock === 0;
 
-        modalAddToCartButton.textContent =
-            product.stock === 0 ? 'Нет в наличии' : 'В корзину';
+        modalAddToCartButton.textContent = product.stock === 0 ? 'Нет в наличии' : 'В корзину';
 
         productModal.showModal();
 
@@ -381,9 +353,7 @@ async function initialize() {
 
         loadingMessage.hidden = true;
 
-        showError(
-            'Не удалось инициализировать приложение. Проверьте соединение с сервером.'
-        );
+        showError('Не удалось инициализировать приложение. Проверьте соединение с сервером.');
     }
 }
 
